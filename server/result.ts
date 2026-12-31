@@ -61,40 +61,47 @@ async function conversationTitle(agent: Turn["agent"], { paseo }: PluginHookCont
   return agent.title?.trim() || undefined;
 }
 
-async function storedWorkspace(workspaceId: string) {
+async function storedRecord(file: string, key: string, id: string) {
   try {
-    const raw = await readFile(join(paseoHome(), "projects", "workspaces.v2.json"), "utf8");
+    const raw = await readFile(join(paseoHome(), "projects", file), "utf8");
     const records: unknown = JSON.parse(raw);
-    if (!Array.isArray(records)) return {};
-    const record = records.find(
-      (item): item is { workspaceId?: unknown; title?: unknown; displayName?: unknown } =>
-        typeof item === "object" && item !== null && (item as { workspaceId?: unknown }).workspaceId === workspaceId,
+    if (!Array.isArray(records)) return;
+    return records.find(
+      (item): item is Record<string, unknown> =>
+        typeof item === "object" && item !== null && item[key] === id,
     );
-    return {
-      title: typeof record?.title === "string" && record.title.trim() ? record.title.trim() : undefined,
-      displayName:
-        typeof record?.displayName === "string" && record.displayName.trim() ? record.displayName.trim() : undefined,
-    };
   } catch {
-    // Fall back to the API/title values when the workspace registry is unavailable.
+    // The local registry may be unavailable.
+    return undefined;
   }
-  return {};
+}
+
+function storedName(value: unknown) {
+  return typeof value === "string" ? value.trim() : undefined;
 }
 
 async function workspaceInfo(agent: Turn["agent"], { paseo }: PluginHookContext) {
   if (!agent.workspaceId) return {};
-  let apiTitle: string | undefined;
-  let apiName: string | undefined;
+  let workspace;
   try {
-    const workspace = await paseo.workspaces.ref(agent.workspaceId).refresh();
-    apiTitle = workspace?.title?.trim() || undefined;
-    apiName = workspace?.name?.trim() || undefined;
+    workspace = await paseo.workspaces.ref(agent.workspaceId).refresh();
   } catch {
-    // Fall back to the stored workspace record.
+    // Fall back to the stored workspace and project records.
   }
-  const stored = await storedWorkspace(agent.workspaceId);
-  const title = apiTitle || stored.title;
-  const name = stored.displayName || (apiName && apiName !== title ? apiName : undefined) || apiName;
+  const apiTitle = workspace?.title?.trim();
+  // A checkout's workspace displayName can be its Git branch.
+  let name = workspace?.projectCustomName?.trim() || workspace?.projectDisplayName?.trim();
+  if (apiTitle && name) return { title: apiTitle, name };
+
+  const stored = await storedRecord("workspaces.v2.json", "workspaceId", agent.workspaceId);
+  const title = apiTitle || storedName(stored?.title);
+  const projectId = workspace ? workspace.projectId : storedName(stored?.projectId);
+  if (!name && projectId) {
+    const project = await storedRecord("projects.json", "projectId", projectId);
+    name = storedName(project?.customName) || storedName(project?.displayName);
+  } else if (!name) {
+    name = storedName(stored?.displayName) || workspace?.name?.trim();
+  }
   return { title, name };
 }
 

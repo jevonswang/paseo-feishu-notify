@@ -1,7 +1,7 @@
 {
   "name": "paseo-feishu-notify",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Receive Paseo turn results in Feishu and reply to a notification to continue that conversation.",
   "license": "MIT",
   "scripts": {

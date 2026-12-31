@@ -33,7 +33,7 @@ paseo plugin install "$PWD"
 Paseo 服务需要能调用 Git 和 npm。它会检出源码，并按插件清单运行 `npm ci --omit=dev --ignore-scripts`，从锁文件安装运行依赖。
 
 ```sh
-paseo plugin add git:jevonswang/paseo-feishu-notify --ref v1.0.0
+paseo plugin add git:jevonswang/paseo-feishu-notify --ref v1.0.1
 ```
 
 执行 `paseo plugin ls paseo-feishu-notify`。状态为 `running` 时，插件已加载。完成下方配置后，插件才会连接飞书。
@@ -94,4 +94,4 @@ paseo plugin add git:jevonswang/paseo-feishu-notify --ref v1.0.0
 
 - **发送到飞书**　插件读取会话时间线、工作区信息和主机名，将收件邮箱、任务标题、主机名、工作区名称或路径、本机时间、用户指令、最终回答及失败信息发送到飞书。已取消的轮次、后台 Agent 和子 Agent 会被跳过。认证使用 `accounts.feishu.cn`，发消息使用 `open.feishu.cn`，接收事件使用飞书 SDK 的 WebSocket 长连接。
 - **从飞书提交指令**　插件核对飞书应用、私聊和发送人，按被引用的消息 ID 找到原 Agent，通过本机所有者套接字提交文字。Agent 可执行当前 Paseo 配置允许的操作。指令、会话上下文和工具结果可能会发送给配置的模型服务商。
-- **本机存储**　插件从 `config.json` 定位 SDK，从 `paseo.pid` 获取本机连接地址，从 `projects/workspaces.v2.json` 读取工作区名称。插件自己的数据保存在 `$PASEO_HOME/plugin-data/paseo-feishu-notify/`，通常是 `~/.paseo/plugin-data/paseo-feishu-notify/`。`destination.json` 明文保存 App ID、App Secret 和邮箱。每组应用与邮箱使用独立的 `replies-*.sqlite` 数据库，记录任务对应关系、私聊 ID、发送人 ID、消息 ID、时间戳及待处理文字。处理完毕后清空指令字段，保留会话对应关系和去重记录，供重启后使用。Linux 上凭据文件和数据库的权限均为 `0600`。
+- **本机存储**　插件从 `config.json` 定位 SDK，从 `paseo.pid` 获取本机连接地址，必要时从 `projects/workspaces.v2.json` 和 `projects/projects.json` 补充工作区和项目信息。通知中的工作区优先显示项目自定义名称，其次显示项目名称，避免误用 Git 分支名。插件自己的数据保存在 `$PASEO_HOME/plugin-data/paseo-feishu-notify/`，通常是 `~/.paseo/plugin-data/paseo-feishu-notify/`。`destination.json` 明文保存 App ID、App Secret 和邮箱。每组应用与邮箱使用独立的 `replies-*.sqlite` 数据库，记录任务对应关系、私聊 ID、发送人 ID、消息 ID、时间戳及待处理文字。处理完毕后清空指令字段，保留会话对应关系和去重记录，供重启后使用。Linux 上凭据文件和数据库的权限均为 `0600`。

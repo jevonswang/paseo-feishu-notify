@@ -33,7 +33,7 @@ paseo plugin install "$PWD"
 The daemon needs Git and npm on its executable path. Paseo checks out the source and runs the manifest's locked dependency setup, `npm ci --omit=dev --ignore-scripts`.
 
 ```sh
-paseo plugin add git:jevonswang/paseo-feishu-notify --ref v1.0.0
+paseo plugin add git:jevonswang/paseo-feishu-notify --ref v1.0.1
 ```
 
 Run `paseo plugin ls paseo-feishu-notify`. A status of `running` means the plugin loaded. The bot connects after you configure it.
@@ -94,4 +94,4 @@ Disable the plugin in Paseo to pause notifications and incoming commands. When i
 
 - **Outbound.** The plugin reads the agent timeline, workspace information and host name. It sends the recipient email, task title, host name, workspace name or path, local time, user instructions, final answer and any failure message to Feishu. Canceled turns, background agents and subagents are skipped. Authentication uses `accounts.feishu.cn`, messaging uses `open.feishu.cn` and incoming events use the Feishu SDK's WebSocket connection.
 - **Inbound.** The plugin checks the Feishu app, direct chat and sender. It maps the quoted message ID to the original agent and submits the text through the daemon's local owner socket. The agent can take actions allowed by its Paseo configuration. Prompts, context and tool results may go to the configured agent provider.
-- **Local.** The plugin reads `config.json` to locate the SDK, `paseo.pid` for the local endpoint and `projects/workspaces.v2.json` for workspace labels. It stores its own files under `$PASEO_HOME/plugin-data/paseo-feishu-notify/`, normally `~/.paseo/plugin-data/paseo-feishu-notify/`. `destination.json` holds the App ID, App Secret and email in plaintext. Each app and email pair has a `replies-*.sqlite` database for task mappings, chat and sender IDs, message IDs, timestamps and pending text. Processed entries clear the prompt field and keep routing and deduplication metadata across restarts. The credentials file and database use mode `0600` on Linux.
+- **Local.** The plugin reads `config.json` to locate the SDK, `paseo.pid` for the local endpoint and `projects/workspaces.v2.json` and `projects/projects.json` as fallbacks for workspace and project details. The workspace field prefers the project’s custom name, then its display name, to avoid showing a Git branch as the project name. It stores its own files under `$PASEO_HOME/plugin-data/paseo-feishu-notify/`, normally `~/.paseo/plugin-data/paseo-feishu-notify/`. `destination.json` holds the App ID, App Secret and email in plaintext. Each app and email pair has a `replies-*.sqlite` database for task mappings, chat and sender IDs, message IDs, timestamps and pending text. Processed entries clear the prompt field and keep routing and deduplication metadata across restarts. The credentials file and database use mode `0600` on Linux.
