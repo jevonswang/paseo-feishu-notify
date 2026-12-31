@@ -1,0 +1,30 @@
+{
+  "name": "paseo-feishu-notify",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Receive Paseo turn results in Feishu and reply to a notification to continue that conversation.",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@getpaseo/client": "0.22.3",
+    "@larksuiteoapi/node-sdk": "1.79.0"
+  },
+  "overrides": {
+    "@getpaseo/protocol": {
+      "semver": "7.8.6"
+    },
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@getpaseo/plugin": "0.22.3",
+    "@tanstack/react-query": "^5.90.11",
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}

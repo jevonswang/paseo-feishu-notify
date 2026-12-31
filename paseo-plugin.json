@@ -1,0 +1,18 @@
+{
+  "id": "paseo-feishu-notify",
+  "name": "Feishu Connect",
+  "description": "Receive Paseo turn results in Feishu and reply to a notification to continue that conversation.",
+  "icon": "assets/icon.png",
+  "media": ["assets/conversation.png", "assets/settings.png"],
+  "translations": {
+    "zh-CN": {
+      "name": "飞书任务助手",
+      "description": "在飞书私聊中接收 Paseo 任务结果，引用通知选择会话，直接发文字继续追问。",
+      "media": ["assets/conversation.zh-CN.png", "assets/settings.zh-CN.png"]
+    }
+  },
+  "build": [["npm", "ci", "--omit=dev", "--ignore-scripts"]],
+  "requirements": {
+    "paseo": ">=0.22.3"
+  }
+}
